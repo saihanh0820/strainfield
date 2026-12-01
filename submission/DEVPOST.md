@@ -21,3 +21,5 @@ Open the app, choose **Blink comparator · A/B**, then **Axial strain**. Use **I
 ## Credits
 The optional specimen and public comparison result come from [OpenCorr](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic). Our synthetic generator, browser solver and interface are new work. Neither physical measurement certification nor clinical use is claimed.
 
+## Experiment handoff
+Use the [experiment ledger](https://saihanh0820.github.io/strainfield/lab.html) when the result needs review. Submit two frames, inspect coverage and rejection reasons, then record a decision with a rationale. Duplicate input and solver settings reuse the existing run. The export contains all measurement sites, the input and field hashes and the review trace. A second person can verify its consistency without uploading the experiment. The optional local SQLite station continues computing while its browser window is closed.

@@ -8,3 +8,6 @@ A teaching or materials lab should be able to inspect a small in-plane extension
 - Acceptance: on deterministic independent trials, P95 vector error below 0.20 px at ≥85% coverage. On OpenCorr overlap with reference ZNCC ≥0.95, require at least 100 pairs, ≥75% coverage, and P95 disagreement below 0.25 px. Numerical acceptance is not a camera calibration.
 - Scaffolding: Kiro Crew 0.14 app init. Native page and standalone distribution use the same bundled HTML.
 
+
+## Experiment ledger acceptance
+Submitting the same ordered rasters and solver settings concurrently must create one job. A decision requires a human rationale, a matching revision and (for approval) at least one accepted site. Verify export integrity, durable recovery and explicit retry after interruption. Browser and SQLite stations share these rules.

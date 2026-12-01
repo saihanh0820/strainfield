@@ -33,3 +33,5 @@ Enable it through the app library if local policy requires app-specific trust. S
 
 ## Credits
 The optional image pair and external reference field belong to the OpenCorr project and its contributors; the app fetches the images by their pinned revision. The solver, synthetic trials, and UI here are separate implementations. See the MIT license for this project's code.
+## Experiment ledger (v0.2)
+[Open the lab](https://saihanh0820.github.io/strainfield/lab.html) to queue a specimen, inspect rejected regions and record a human review. A repeated submission reopens its existing run. On GitHub Pages the scheduler and records stay in your browser; the optional SQLite station runs on your own computer. [Architecture, recovery, tests and installation](lab/ARCHITECTURE.md).

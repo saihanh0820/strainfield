@@ -29,3 +29,5 @@
 **Description:** A working demonstration of the Strainfield Kiro Crew app. Follow a calibrated synthetic extension, then inspect an open-hole carbon-fiber specimen and export the displacement and strain field. Try it at https://saihanh0820.github.io/strainfield/ . The public specimen comes from the [OpenCorr example](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic). No login is needed.
 
 [Official rules](https://kiroween.devpost.com/rules)
+## Lab workflow for judges
+Open the [experiment ledger](https://saihanh0820.github.io/strainfield/lab.html), choose **Queue demo** twice, and inspect the single 209-site run. Enter a reviewer label and decision rationale, approve the field, export the JSON and verify it under **Verify an exported report**. For a published carbon-fiber example, verify the included [evidence packet](../validation/example-evidence.json). [Lab screenshot](media/experiment-ledger.png) · [Station architecture](../lab/ARCHITECTURE.md).
