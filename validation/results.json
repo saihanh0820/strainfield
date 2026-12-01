@@ -1,0 +1,92 @@
+{
+  "synthetic": [
+    {
+      "seed": 31,
+      "u": 2.4,
+      "v": -1.65,
+      "slope": 0.008,
+      "attempted": 209,
+      "valid": 209,
+      "endpoint_px": {
+        "count": 209,
+        "median": 0.02089741828554395,
+        "p95": 0.04433706634979469,
+        "rmse": 0.026176619422065978
+      },
+      "strain_eyy": 0.008006391249832089
+    },
+    {
+      "seed": 53,
+      "u": 0.35,
+      "v": 0.75,
+      "slope": 0,
+      "attempted": 209,
+      "valid": 209,
+      "endpoint_px": {
+        "count": 209,
+        "median": 0.017298570560925923,
+        "p95": 0.037431578074006246,
+        "rmse": 0.021913392960419352
+      },
+      "strain_eyy": 0.000016544536484256606
+    },
+    {
+      "seed": 61,
+      "u": -3.6,
+      "v": 2.25,
+      "slope": 0,
+      "attempted": 209,
+      "valid": 198,
+      "endpoint_px": {
+        "count": 198,
+        "median": 0.01845988644438683,
+        "p95": 0.036414041870615796,
+        "rmse": 0.021856304507150568
+      },
+      "strain_eyy": 0.000028451052930843677
+    },
+    {
+      "seed": 73,
+      "u": 0,
+      "v": 0,
+      "slope": 0,
+      "attempted": 209,
+      "valid": 209,
+      "endpoint_px": {
+        "count": 209,
+        "median": 0,
+        "p95": 0,
+        "rmse": 0
+      },
+      "strain_eyy": 0
+    }
+  ],
+  "guards": {
+    "flat": "all rejected",
+    "occlusion": "20 interior sites rejected",
+    "identity": "56 stationary sites"
+  },
+  "opencorr": {
+    "commit": "01d8a2f629aa8734df9dd2cc79f073875d5989ac",
+    "image": [
+      280,
+      900
+    ],
+    "files": {
+      "oht_cfrp_0.bmp": "57d76b1fa96963a9910f94980c3058c1c8a7f6412d38f542dedfa71868d71541",
+      "oht_cfrp_4.bmp": "3bfddc069e5ee6f99babc559a9f0c86dd63930dd7a4f842b0d52740e9ca1196b",
+      "oht_cfrp_4_fftcc_icgn1_r16.csv": "274ceb5ebae776b3dc2c11cb6d56bf5e0bfa4bae7a4df3f905ad964a0570f476"
+    },
+    "attempted": 795,
+    "valid": 758,
+    "reference_sites_zncc_ge_095": 429,
+    "paired_sites": 422,
+    "endpoint_disagreement_px": {
+      "count": 422,
+      "median": 0.01948344128166908,
+      "p95": 0.040889222273533005,
+      "rmse": 0.026881920638692446
+    },
+    "interpretation": "Agreement with reference software, not physical ground truth."
+  }
+}

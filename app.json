@@ -1,0 +1,24 @@
+{
+  "name": "strainfield",
+  "version": "0.1.0",
+  "displayName": "Strainfield",
+  "description": "Measure planar displacement and strain from two speckle images with bidirectional subpixel digital image correlation.",
+  "author": "saihanh0820",
+  "iconPath": "assets/icon.png",
+  "tags": [
+    "metrology",
+    "materials",
+    "digital-image-correlation"
+  ],
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/strainfield",
+        "label": "Strainfield",
+        "icon": "Package"
+      }
+    ]
+  },
+  "license": "MIT"
+}
