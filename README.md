@@ -1,5 +1,10 @@
 # Strainfield
 
+[Launch Strainfield](https://saihanh0820.github.io/strainfield/) · [Watch the demo](submission/media/demo.mp4) · [Kiroween entry](submission/ENTRY.md)
+
+**Kiroween 2026:** Resurrection · Best Kiro Crew App
+
+
 A two-frame optical extensometer and blink comparator for planar materials experiments. Open **index.html** in Chrome or Edge. The generated calibration pair runs offline, without an account. The optional OpenCorr specimen button retrieves the public example from GitHub. Personal images never leave the browser.
 
 ## Measure a specimen
