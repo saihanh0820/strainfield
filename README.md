@@ -1,6 +1,6 @@
 # Strainfield
 
-[Launch Strainfield](https://saihanh0820.github.io/strainfield/) · [Watch the demo](submission/media/demo.mp4) · [Kiroween entry](submission/ENTRY.md)
+[Launch Strainfield](https://saihanh0820.github.io/strainfield/) · [Watch the 90-second demo](submission/media/demo.mp4) · [Kiroween entry](submission/ENTRY.md)
 
 **Kiroween 2026:** Resurrection · Best Kiro Crew App
 
@@ -35,3 +35,7 @@ Enable it through the app library if local policy requires app-specific trust. S
 The optional image pair and external reference field belong to the OpenCorr project and its contributors; the app fetches the images by their pinned revision. The solver, synthetic trials, and UI here are separate implementations. See the MIT license for this project's code.
 ## Experiment ledger (v0.2)
 [Open the lab](https://saihanh0820.github.io/strainfield/lab.html) to queue a specimen, inspect rejected regions and record a human review. A repeated submission reopens its existing run. On GitHub Pages the scheduler and records stay in your browser; the optional SQLite station runs on your own computer. [Architecture, recovery, tests and installation](lab/ARCHITECTURE.md).
+
+## Film and submission materials
+
+[Download the final MP4](https://github.com/saihanh0820/strainfield/releases/download/kiroween-2026-submission-v1.0/strainfield-demo-90s.mp4) · [Editable film timeline and score](submission/video-source/) · [Submission evidence](submission/EVIDENCE.md)

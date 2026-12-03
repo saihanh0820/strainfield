@@ -1,25 +1,29 @@
-# Strainfield — a blink comparator for a materials bench
-**Category:** Resurrection. **Optional bonus:** Best Kiro Crew App.
+# Strainfield — a resurrection the lab can audit
+**Category:** Resurrection · **Bonus:** Best Kiro Crew App · **Demo:** [90 s film](media/demo.mp4)
 
-**Tagline:** Bring the optical blink comparator back to the lab. See a specimen move, then measure by how much.
+## Inspiration
 
-## What it does
-Early blink comparators alternated two photographs so an observer could spot movement. Strainfield revives that interaction for planar material tests and turns the visible shift into an exportable measurement. A student can compare a specimen before and after loading, select a region, calibrate against a ruler in the specimen plane and place a virtual extensometer between two sites. Both images and computations stay on the device.
+A blink comparator makes small changes visible by alternating two photographs. Strainfield brings that interaction to the materials bench: blink between images taken before and after loading, then inspect the displacement and strain at individual grid sites.
 
-## How it works
-The browser searches for locally normalized correlation peaks, refines translations to subpixel coordinates, and repeats the match in reverse. It preserves rejected measurements with a reason. A local displacement gradient yields small strain only where a complete 3 × 3 grid neighborhood is valid. The CSV reports raw coordinates, displacements, correlation, round-trip error, strain and calibrated movement when a scale is present.
+## The four claims (all checkable)
 
-## What we checked
-A synthetic 0.800% vertical strain with translation and brightness changes was recovered as 0.8006% median axial strain. On the OpenCorr open-hole carbon-fiber example, 422 sites were accepted by both our solver and the high-correlation reference subset. The 95th-percentile difference in displacement vectors was 0.0409 px. This measures agreement between implementations; the specimen's true motion was not independently measured.
+1. **The measurement is real.** A synthetic pair with an imposed 0.800 % axial strain is recovered at 0.801 % — every one of 209 sites accepted, zero silent failures.
+2. **The measurement is reproducible.** 422 sites overlap with the OpenCorr reference implementation; the p95 displacement disagreement is 0.0409 px.
+3. **The method is honest.** Rejections are never zero-filled: weak texture, ambiguous matches, one-axis texture, poor convergence, search limits and round-trip mismatches each keep a recorded reason.
+4. **The work is auditable.** The experiment ledger queues, dedupes by SHA-256 content key, requires a human reviewer with a written rationale, and exports evidence packets that a second person can verify without uploading the experiment.
 
-## Kiro Crew
-The app started with the Kiro Crew 0.14.0 native UI scaffold. Its manifest registers a Crew page and declares no backend. The build embeds the same standalone instrument in that page, so the benchmark and offline demonstration use the identical solver. Requirements and acceptance thresholds are tracked under .kiro/specs/optical-extensometer. Demo files and exports need no model calls.
+## The honest limit (stated, not hidden)
 
-## Try it
-Open the app, choose **Blink comparator · A/B**, then **Axial strain**. Use **Inspect site** to see local evidence. Click **OpenCorr specimen** to compare against published images, or load your own pair. Choose **Set scale**, enter a known span in millimeters and click its two endpoints. Then select **Two-point gauge** and click two accepted sites. **Export CSV** preserves the complete grid including rejected sites.
+OpenCorr agreement is an **implementation comparison, not a traceable physical standard**. The solver measures camera-plane native pixels; a single view cannot separate out-of-plane motion, lens distortion or camera drift, and millimetres require a two-point scale calibration in the specimen plane. The film and the application both label the comparison.
+
+## How Kiro was used
+
+The app began with the Kiro Crew 0.14 native UI scaffold. Its Crew page and browser edition embed the same solver. The [.kiro specification](../.kiro/specs/optical-extensometer/requirements.md) records acceptance thresholds for synthetic trials and the external comparison. The [steering file](../.kiro/steering/product.md) documents how to report uncalibrated measurements and rejected sites. This submission also includes a [save-hook configuration](../.kiro/hooks/on-save-check.json) for rebuilding and running the deterministic checks. The validation results can be reproduced independently; see the [evidence guide](EVIDENCE.md).
+
+## Try it (60 seconds)
+
+Open the [working app](https://saihanh0820.github.io/strainfield/). The included pair carries 0.800 % imposed strain and reads ≈ 0.801 %. Switch the layer to **Blink comparator · A/B**, then **Axial strain**; click a site to see ZNCC, round-trip error and εyy. Choose **Export CSV** to inspect valid and rejected measurements. For the review workflow, open the [ledger](https://saihanh0820.github.io/strainfield/lab.html), queue the demo twice (one run, deduped), approve with a rationale, export the evidence packet and verify it.
 
 ## Credits
-The optional specimen and public comparison result come from [OpenCorr](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic). Our synthetic generator, browser solver and interface are new work. Neither physical measurement certification nor clinical use is claimed.
 
-## Experiment handoff
-Use the [experiment ledger](https://saihanh0820.github.io/strainfield/lab.html) when the result needs review. Submit two frames, inspect coverage and rejection reasons, then record a decision with a rationale. Duplicate input and solver settings reuse the existing run. The export contains all measurement sites, the input and field hashes and the review trace. A second person can verify its consistency without uploading the experiment. The optional local SQLite station continues computing while its browser window is closed.
+The optional specimen pair and reference field belong to [OpenCorr](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic) (pinned revision); the solver, tests, ledger and interface are new work under the MIT license. Neither physical measurement certification nor clinical use is claimed.

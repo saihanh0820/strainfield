@@ -1,0 +1,17 @@
+{
+  "name": "Validate solver and ledger on save",
+  "version": "1.0.0",
+  "description": "After solver or ledger source changes, rebuild the standalone page and rerun the deterministic validation suite (synthetic trials, rejection guards).",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "src/**",
+      "lab/**",
+      "build.mjs"
+    ]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "node build.mjs && node tests/evaluate.cjs"
+  }
+}

@@ -14,7 +14,7 @@
 | Built with | JavaScript, Canvas 2D, Web Workers, Kiro Crew; Node.js for builds and validation |
 | Project story and Kiro write-up | [English submission text](DEVPOST.md) |
 | Project image | [Specimen field screenshot](media/specimen-field.png) |
-| Video file | [English screen recording](media/demo.mp4) |
+| Video file | [90-second English demonstration film](media/demo.mp4) |
 | Public YouTube URL | Upload the included MP4 as **Public**, then paste its watch URL. Devpost requires YouTube. |
 | Testing credentials | None. The calibration pair starts automatically. |
 
@@ -25,8 +25,8 @@
 4. Choose **Export CSV** to inspect valid and rejected measurements. The [reference output](../validation/specimen-field.csv) is included for comparison.
 
 ## YouTube upload copy
-**Title:** Strainfield | Two-frame optical extensometer | Kiroween 2026  
-**Description:** A working demonstration of the Strainfield Kiro Crew app. Follow a calibrated synthetic extension, then inspect an open-hole carbon-fiber specimen and export the displacement and strain field. Try it at https://saihanh0820.github.io/strainfield/ . The public specimen comes from the [OpenCorr example](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic). No login is needed.
+**Title:** Strainfield | A resurrection the lab can audit | Kiroween 2026  
+**Description:** A 90-second film of the Strainfield Kiro Crew app with a synthesized score. Follow a calibrated synthetic extension, then inspect an open-hole carbon-fiber specimen and export the displacement and strain field. Try it at https://saihanh0820.github.io/strainfield/ . The public specimen comes from the [OpenCorr example](https://github.com/vincentjzy/OpenCorr/tree/01d8a2f629aa8734df9dd2cc79f073875d5989ac/examples/2d_dic). No login is needed.
 
 [Official rules](https://kiroween.devpost.com/rules)
 ## Lab workflow for judges

@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="assets/lib/gsap.min.js"></script>
+<style>
+  /* ============ KIROWEEN VIOLET HOUR — palette sampled from the 2026 brand ============ */
+  :root{
+    --bg:#080412;
+    --deep:#0d0720;
+    --panel:#160c2e;
+    --panel2:#1e1138;
+    --ink:#f7f6f4;
+    --dim:#b3a6d9;
+    --purple:#8e48ff;
+    --purple2:#7a3ce0;
+    --lilac:#c6a0ff;
+    --pale:#e6d8ff;
+    --gold:#ffd68a;
+    --line:#3a2870;
+    --line2:#251849;
+    --mono:"IBM Plex Mono",ui-monospace,monospace;
+    --sans:Inter,Arial,sans-serif;
+    --serif:"Playfair Display",Georgia,serif;
+    --cond:Oswald,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--sans)}
+  #root{position:relative;width:100%;height:100%;overflow:hidden}
+  .sc{position:absolute;inset:0;background:var(--bg)}
+  .rv{opacity:0}
+
+  /* ---------- shared scenery ---------- */
+  .fogA{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(1200px 800px at 28% 22%, rgba(142,72,255,.17), transparent 60%),
+               radial-gradient(1000px 700px at 78% 82%, rgba(122,60,224,.12), transparent 58%)}
+  .dots{position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(circle at 1px 1px, rgba(198,160,255,.09) 1px, transparent 0);
+    background-size:36px 36px}
+  /* film grain: SVG feTurbulence, static and deterministic */
+  .grain{position:absolute;inset:0;pointer-events:none;opacity:.55;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' seed='7'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.16'/></svg>")}
+  /* vignette */
+  .vig{position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 1450px 900px at 50% 46%, transparent 58%, rgba(4,2,10,.62) 100%)}
+
+  /* ---------- chrome ---------- */
+  .strip{position:absolute;left:0;right:0;top:0;height:64px;display:flex;align-items:center;
+    justify-content:space-between;padding:0 54px;background:rgba(8,4,18,.72);
+    border-bottom:1px solid var(--line2);z-index:6}
+  .strip .mark{font:700 26px/1 var(--sans);letter-spacing:.05em;display:flex;align-items:center;gap:13px}
+  .strip .meta{font:24px/1 var(--mono);color:var(--dim);letter-spacing:.15em}
+  .strip .meta b{color:var(--lilac);font-weight:400}
+  .chrome-l{position:absolute;inset:0;z-index:15;pointer-events:none}
+  .side{position:absolute;left:38px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;
+    font:18px/1 var(--mono);letter-spacing:.26em;color:rgba(214,190,255,.9)}
+  .ep{position:absolute;right:54px;bottom:44px;font:22px/1 var(--mono);letter-spacing:.2em;color:rgba(214,190,255,.9)}
+  .ep b{color:var(--lilac);font-weight:400}
+  .ticks{position:absolute;bottom:22px;left:54px;right:54px;height:4px;display:flex;gap:5px}
+  .ticks span{flex:1;height:4px;background:rgba(198,160,255,.10);border-radius:2px}
+
+  /* ---------- type ---------- */
+  .kick{font:24px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--lilac)}
+  .kick b{color:var(--gold);font-weight:400}
+  .huge{font:700 250px/0.9 var(--sans);letter-spacing:-.06em}
+  .huge-out{color:transparent;-webkit-text-stroke:2.5px rgba(198,160,255,.55)}
+  .h2{font:700 104px/1.03 var(--sans);letter-spacing:-.042em}
+  .h2 i,.huge i{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.02em;color:var(--lilac)}
+  .body{font:30px/1.5 var(--sans);color:var(--dim)}
+  .mono{font:27px/1.5 var(--mono);color:var(--dim)}
+  .gold{color:var(--gold)} .lil{color:var(--lilac)}
+
+  /* ---------- S1 · title monolyth ---------- */
+  .mega-wrap{position:absolute;left:0;right:0;top:238px;text-align:center;white-space:nowrap}
+  .mega{font:700 330px/0.86 var(--sans);letter-spacing:-.065em}
+  .s1-ghost{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:1}
+  .titles{position:absolute;left:0;right:0;bottom:118px;display:flex;align-items:flex-end;justify-content:center;gap:34px}
+  .chiprow{display:flex;gap:14px;justify-content:center}
+  .chip{display:inline-flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:6px;
+    padding:11px 19px;font:24px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+    color:var(--lilac);background:rgba(22,12,46,.9)}
+  .chip.hot{border-color:#6b47b3;color:#eadcff;background:rgba(122,60,224,.30)}
+
+  /* ---------- S2 · diptych ---------- */
+  .split{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr}
+  .split .half{position:relative;display:flex;flex-direction:column;justify-content:center;padding:0 96px;overflow:hidden}
+  .split .half.past{background:linear-gradient(160deg,#120a24 0%,#0b0616 100%)}
+  .split .half.now{background:linear-gradient(200deg,#1b0d3c 0%,#0c0620 100%)}
+  .split .divider{position:absolute;left:50%;top:64px;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--purple),transparent)}
+  .era{font:700 110px/0.95 var(--cond);letter-spacing:.02em;text-transform:uppercase}
+  .era-dull{color:transparent;-webkit-text-stroke:2px rgba(198,160,255,.38)}
+  .era-live{color:var(--lilac)}
+  .plate{position:absolute;width:300px;height:220px;border:2px solid rgba(206,172,255,.6);border-radius:6px;
+    background:radial-gradient(circle at 30% 40%, rgba(198,160,255,.16), transparent 60%),
+               repeating-radial-gradient(circle at 50% 50%, rgba(206,172,255,.12) 0 1px, transparent 1px 4px),
+               #100a20;
+    box-shadow:0 30px 60px rgba(0,0,0,.5), inset 0 0 40px rgba(0,0,0,.4)}
+  .plate .xh{position:absolute;left:50%;top:50%;width:64px;height:64px;margin:-32px 0 0 -32px;
+    border:1.5px solid rgba(214,190,255,.55);border-radius:50%}
+  .plate .xh:before,.plate .xh:after{content:'';position:absolute;background:rgba(214,190,255,.55)}
+  .plate .xh:before{left:50%;top:-14px;width:1.5px;height:92px;margin-left:-.75px}
+  .plate .xh:after{top:50%;left:-14px;height:1.5px;width:92px;margin-top:-.75px}
+  .frow{display:flex;align-items:flex-start;gap:18px;padding:15px 22px;border:1px solid transparent;border-radius:8px;color:var(--dim)}
+  .frow .ic{color:var(--lilac);width:30px;flex:none;text-align:center;font:27px/1.1 var(--mono)}
+  .frow b{font:28px/1.2 var(--mono);font-weight:400;color:var(--ink)}
+  .frow.hl{border-color:var(--line);background:rgba(142,72,255,.10);color:var(--ink)}
+  .plate .stat{dot:1}
+
+  /* ---------- S3 · hero numbers + chart ---------- */
+  .giant{display:inline-block;font:700 182px/0.86 var(--sans);letter-spacing:-.05em}
+  .giant .u{font-size:86px;color:var(--lilac);margin-left:10px;letter-spacing:-.02em}
+  .chart-bg{position:absolute;left:0;right:0;bottom:0;height:300px;opacity:.5}
+  .bignum-label{font:26px/1.4 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+
+  /* ---------- S4 · terminal console ---------- */
+  .term{position:absolute;background:#0a0518;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 80px 140px rgba(0,0,0,.7),0 0 60px rgba(142,72,255,.12);overflow:hidden}
+  .term .tbar{height:52px;display:flex;align-items:center;gap:10px;padding:0 20px;background:#120a26;border-bottom:1px solid var(--line2)}
+  .term .tbar .d{width:13px;height:13px;border-radius:50%;background:#4a3578}
+  .term .tbar .d.r{background:#a86bff}.term .tbar .d.y{background:var(--lilac)}.term .tbar .d.g{background:#7fe0c0}
+  .term .tbar .u{font:24px/1 var(--mono);color:var(--dim);margin-left:14px}
+  .term .tbody{padding:20px 30px;font:23px/1.5 var(--mono)}
+  .term .lnok{color:#c9a8ff}.term .lnrej{color:#8f7dbf}.term .lnx{color:#ff9ec7}
+  .term .prompt{color:var(--lilac)}
+
+  /* ---------- S5 · receipt wall ---------- */
+  .rcpt{background:linear-gradient(170deg,#1a0f33,#120a24);border:1px solid var(--line);border-radius:12px;padding:24px 28px;position:relative;overflow:hidden}
+  .rcpt:before{content:'';position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(to bottom,var(--purple),transparent)}
+  .rcpt .n{font:700 74px/1 var(--sans);letter-spacing:-.035em}
+  .rcpt .n small{font:27px/1 var(--mono);color:var(--lilac);margin-left:9px}
+  .rcpt .t{font:27px/1.35 var(--mono);color:var(--dim);margin-top:9px}
+  .rcpt .tagcorner{position:absolute;right:18px;top:16px;font:22px/1 var(--mono);letter-spacing:.12em;color:#7d6bb0}
+
+  /* ---------- S6 · two-lane pipeline ---------- */
+  .lane{position:absolute;left:96px;right:96px;display:flex;align-items:center;justify-content:space-between}
+  .node{width:250px;text-align:center}
+  .node .disc{width:96px;height:96px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;
+    border:2px solid var(--line);background:rgba(22,12,46,.85);font:700 40px var(--sans);color:var(--lilac)}
+  .node .cap{font:700 28px/1.2 var(--sans);color:var(--ink)}
+  .node .sub{font:23px/1.35 var(--mono);color:var(--dim);margin-top:6px}
+  .wire{flex:1;height:2px;background:var(--line);margin:0 12px;position:relative}
+  .wire i{position:absolute;left:0;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--lilac);opacity:0;box-shadow:0 0 12px rgba(198,160,255,.8)}
+
+  /* ---------- S7 · terminal typing ---------- */
+  .tw{position:absolute;left:150px;top:436px;width:1674px;font:25px/1.58 var(--mono)}
+  .tw .dim2{color:#6f5fa5}
+  .tw .ok{color:#8fe3c3}.tw .cursor{display:inline-block;width:17px;height:36px;background:var(--lilac);vertical-align:-6px}
+
+  /* ---------- S8 · end ---------- */
+  .endwrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+  .endname{font:700 236px/0.95 var(--sans);letter-spacing:-.06em}
+
+  /* ---------- transitions ---------- */
+  #flash{position:absolute;inset:0;background:#d9c6ff;opacity:0;z-index:20;pointer-events:none;mix-blend-mode:screen}
+  .iris{position:absolute;left:50%;top:50%;width:3000px;height:3000px;margin:-1500px 0 0 -1500px;border-radius:50%;
+    background:var(--bg);z-index:18;pointer-events:none;transform:scale(0)}
+  .band{position:absolute;left:-10%;top:0;width:120%;height:100%;z-index:17;pointer-events:none;
+    background:linear-gradient(115deg,transparent 42%,rgba(142,72,255,.55) 49%,rgba(198,160,255,.85) 50%,rgba(142,72,255,.55) 51%,transparent 58%);
+    transform:translateX(-130%) skewX(-8deg)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="90" data-width="1920" data-height="1080">
+
+  <!-- persistent chrome -->
+  <div class="clip chrome-l" id="strip" data-start="0" data-duration="90" data-track-index="20">
+    <div class="strip">
+      <span class="mark">
+        <svg width="28" height="32" viewBox="0 0 60 68" aria-hidden="true">
+          <path d="M30 2C14.5 2 2 14.5 2 30v32l9-7 9 7 10-7 10 7 9-7 9 7V30C58 14.5 45.5 2 30 2Z" fill="#f2f1f4"/>
+          <circle cx="21" cy="30" r="4.6" fill="#140a2a"/><circle cx="39" cy="30" r="4.6" fill="#140a2a"/>
+          <circle cx="21.8" cy="28.9" r="1.4" fill="#f2f1f4"/><circle cx="39.8" cy="28.9" r="1.4" fill="#f2f1f4"/>
+        </svg>
+        STRAINFIELD</span>
+      <span class="meta">KIROWEEN 2026 <b>·</b> RESURRECTION <b>·</b> VIOLET HOUR CUT</span>
+    </div>
+    <div class="side" id="side" data-layout-ignore>A GHOST STORY IN EIGHT FRAMES</div>
+    <div class="ep" id="ep" data-layout-ignore>CHAPTER <b id="epnum">01</b> / 08</div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+
+  <div id="flash"></div>
+  <div class="band" id="band"></div>
+  <div class="iris" id="iris"></div>
+
+  <!-- ================ S1 · TITLE MONOLYTH 0–10 ================ -->
+  <section id="sc1" class="clip sc" data-start="0" data-duration="10" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div class="s1-ghost" id="s1-ghost">
+      <svg width="300" height="340" viewBox="0 0 60 68">
+        <path d="M30 2C14.5 2 2 14.5 2 30v32l9-7 9 7 10-7 10 7 9-7 9 7V30C58 14.5 45.5 2 30 2Z" fill="#f2f1f4"/>
+        <circle cx="21" cy="30" r="4.6" fill="#140a2a"/><circle cx="39" cy="30" r="4.6" fill="#140a2a"/>
+        <circle cx="21.8" cy="28.9" r="1.4" fill="#f2f1f4"/><circle cx="39.8" cy="28.9" r="1.4" fill="#f2f1f4"/>
+        <ellipse cx="30" cy="47" rx="5.6" ry="7.2" fill="#140a2a" opacity=".8"/>
+      </svg>
+    </div>
+    <div class="mega-wrap">
+      <div id="s1-mega" class="mega">
+        <span class="huge-out">IT</span> <span>MOVED</span><span class="lil">.</span>
+      </div>
+    </div>
+    <div class="titles">
+      <div id="s1-t1" class="rv" style="font:700 58px/1.05 var(--sans);letter-spacing:-.02em">The resurrected<br/><i style="font:italic 400 58px var(--serif);color:var(--lilac)">blink comparator</i></div>
+      <div class="chiprow rv" id="s1-t2">
+        <span class="chip hot">Resurrection</span>
+        <span class="chip">Kiro Crew 0.14</span>
+        <span class="chip">MIT · Local-first</span>
+      </div>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S2 · DIPTYCH 10–20 ================ -->
+  <section id="sc2" class="clip sc" data-start="10" data-duration="10" data-track-index="0">
+    <div class="split">
+      <div class="half past">
+        <div class="dots"></div>
+        <div id="s2-era1" class="era era-dull">1870s</div>
+        <div id="s2-a1" class="rv" style="font:700 44px/1.2 var(--sans);margin-top:22px;color:var(--pale)">Blink comparator</div>
+        <div id="s2-a2" class="rv mono" style="font-size:26px;margin-top:14px;max-width:700px">Two photographs. One flickering light.<br/>They could <span class="lil">see</span> the shift —<br/>they could never <span class="gold">measure</span> it.</div>
+        <div style="position:absolute;right:56px;top:110px" class="plate rv" id="s2-plate1"><div class="xh"></div><div data-layout-ignore style="position:absolute;left:12px;top:10px;font:21px var(--mono);color:var(--pale);letter-spacing:.14em">PLATE A</div></div>
+        <div style="position:absolute;right:118px;top:170px" class="plate rv" id="s2-plate2"><div class="xh"></div><div data-layout-ignore style="position:absolute;left:12px;top:10px;font:21px var(--mono);color:var(--pale);letter-spacing:.14em">PLATE B</div></div>
+      </div>
+      <div class="half now">
+        <div class="dots"></div>
+        <div id="s2-era2" class="era era-live">2026</div>
+        <div id="s2-b1" class="rv" style="font:700 44px/1.2 var(--sans);margin-top:22px;color:var(--ink)">Strainfield</div>
+        <div id="s2-b2" class="rv mono" style="font-size:27px;margin-top:14px;max-width:640px">Same flicker. Same two frames.<br/>Now every pixel becomes a<br/>displacement, a strain, or an<br/>explicit, recorded rejection.</div>
+        <div id="s2-badge" class="chip hot rv" style="align-self:flex-start;margin-top:30px;font-size:24px">with a number attached</div>
+      </div>
+      <div class="divider" id="s2-div"></div>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S3 · HERO NUMBERS + CHART 20–33 ================ -->
+  <section id="sc3" class="clip sc" data-start="20" data-duration="13" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <svg class="chart-bg" viewBox="0 0 1920 300" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="ga" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#8e48ff" stop-opacity=".40"/><stop offset="1" stop-color="#8e48ff" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      <path d="M0,260 C240,250 420,214 640,206 C860,198 1010,150 1240,126 C1440,106 1650,70 1920,52 L1920,300 L0,300 Z" fill="url(#ga)"/>
+      <path d="M0,260 C240,250 420,214 640,206 C860,198 1010,150 1240,126 C1440,106 1650,70 1920,52" fill="none" stroke="#c6a0ff" stroke-width="3" id="s3-curve"/>
+    </svg>
+    <div style="position:absolute;left:96px;top:132px">
+      <div id="s3-k1" class="kick">Live · same two frames</div>
+    </div>
+    <div style="position:absolute;left:90px;top:196px">
+      <div id="s3-bigrow" class="giant rv"><span id="s3-bignum">0.801</span><span class="u">%</span></div>
+      <div id="s3-lbl" class="bignum-label" style="margin-top:18px">recovered median axial strain · <span class="gold">0.800 %</span> imposed</div>
+    </div>
+    <div style="position:absolute;right:96px;top:470px;width:520px;text-align:right">
+      <div id="s3-k2" class="kick" style="font-size:22px">sites accepted</div>
+      <div class="h2" style="display:inline-flex;align-items:baseline;font-size:80px;margin-top:6px"><span id="s3-cnt">209</span><span style="font-size:44px;color:var(--lilac)">/209</span></div>
+      <div id="s3-k3" class="mono" style="font-size:24px;margin-top:8px;max-width:520px">every site agreed — zero silent failures</div>
+    </div>
+    <div style="position:absolute;left:96px;bottom:156px;display:flex;gap:26px">
+      <div class="chip rv" id="s3-p1" style="font-size:23px">Zncc ≥ 0.72 gate</div>
+      <div class="chip rv" id="s3-p2" style="font-size:23px">round trip ≤ 0.4 px</div>
+      <div class="chip rv" id="s3-p3" style="font-size:23px">strain needs full 3×3</div>
+    </div>
+    <img id="s3-shot" class="rv" src="assets/ui_strain.png"
+      style="position:absolute;right:96px;top:168px;width:520px;height:290px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid var(--line);box-shadow:0 50px 100px rgba(0,0,0,.6)"/>
+    <div id="s3-live" class="mono rv" style="position:absolute;left:96px;bottom:88px;font-size:24px;color:var(--dim)">εyy 0.801 % · 209/209 sites</div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S4 · TERMINAL CONSOLE 33–47 ================ -->
+  <section id="sc4" class="clip sc" data-start="33" data-duration="14" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div style="position:absolute;left:96px;top:120px;width:820px">
+      <div id="s4-k" class="kick">The method · no smiley average</div>
+      <div id="s4-h" class="h2" style="margin-top:20px;font-size:86px">Every pixel<br/>earns its <i>place.</i></div>
+      <div id="s4-sub" class="mono rv" style="margin-top:26px;font-size:26px">a reviewable audit trail: each accepted site passed a gate,<br/>and each rejected site kept its reason.</div>
+      <div id="s4-verdict" class="rv" style="margin-top:40px;border-left:3px solid var(--lilac);padding:18px 26px;background:rgba(22,12,46,.72)">
+        <div style="font:22px/1.4 var(--mono);letter-spacing:.18em;color:var(--dim);text-transform:uppercase">verdict</div>
+        <div style="font:700 40px/1.15 var(--sans);margin-top:10px;color:var(--ink)">0 silent failures.<br/><span style="color:var(--lilac)">0 zero-filled sites.</span></div>
+      </div>
+    </div>
+    <div class="term" id="s4-term" style="left:944px;top:150px;width:900px;height:680px">
+      <div class="tbar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="u">node tests/evaluate.cjs</span></div>
+      <div class="tbody" id="s4-body">
+        <div class="prompt">$ node tests/evaluate.cjs</div>
+        <div class="lnok">synthetic seed 31 · imposed 0.800 % · recovered 0.8006 %</div>
+        <div class="lnok">synthetic seed 47 · imposed 0.800 % · recovered 0.8012 %</div>
+        <div class="lnok">synthetic seed 83 · p95 error 0.131 px · coverage 93 %</div>
+        <div class="lnok">synthetic seed 111 · p95 error 0.187 px · coverage 88 %</div>
+        <div class="lnrej">guard: flat field → all 209 sites rejected · reason=low texture</div>
+        <div class="lnrej">guard: occlusion → 20 interior sites rejected · reason=edge/weak</div>
+        <div class="lnok">guard: identity → 56 stationary sites held · ≤ 0.4 px</div>
+        <div class="lnok">opencorr: 422 paired · p95 0.0409 px · median 0.0195 px</div>
+        <div class="lnx">interpretation: agreement with reference — not physical truth</div>
+        <div class="prompt" style="margin-top:10px">✓ all gates pass · 0 silent failures</div>
+      </div>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S5 · RECEIPT WALL 47–59 ================ -->
+  <section id="sc5" class="clip sc" data-start="47" data-duration="12" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div style="position:absolute;left:96px;top:118px">
+      <div id="s5-k" class="kick">The receipts · checked against truth, not vibes</div>
+      <div id="s5-h" class="h2" style="margin-top:18px;font-size:78px">The work leaves <i>a paper trail.</i></div>
+    </div>
+    <div id="s5-g" style="position:absolute;left:96px;top:322px;width:1728px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px">
+      <div class="rcpt rv" id="s5-a"><div class="tagcorner" data-layout-ignore>TRIAL</div><div class="n">0.8006<small>%</small></div><div class="t">synthetic 0.800 % recovered · median εyy · 209/209 sites</div></div>
+      <div class="rcpt rv" id="s5-b"><div class="tagcorner" data-layout-ignore>OPENCORR</div><div class="n">422<small>pairs</small></div><div class="t">overlap with reference field · p95 0.0409 px</div></div>
+      <div class="rcpt rv" id="s5-c"><div class="tagcorner" data-layout-ignore>SPEC</div><div class="n">52<small>lines</small></div><div class="t">acceptance thresholds written before the solver existed</div></div>
+      <div class="rcpt rv" id="s5-d"><div class="tagcorner" data-layout-ignore>CODE</div><div class="n">≈650<small>lines</small></div><div class="t">hand-written solver, app, ledger, tests — zero deps</div></div>
+      <div class="rcpt rv" id="s5-e"><div class="tagcorner" data-layout-ignore>HOOK</div><div class="n">1<small>on save</small></div><div class="t">rebuild + deterministic re-test, every edit</div></div>
+      <div class="rcpt rv" id="s5-f"><div class="tagcorner" data-layout-ignore>GUARDS</div><div class="n">3<small>scenarios</small></div><div class="t">flat → all rejected · occlusion → 20 rejected · identity → 56 held</div></div>
+    </div>
+    <div id="s5-foot" class="mono rv" style="position:absolute;left:96px;bottom:92px;width:1728px;text-align:center;font-size:26px">OpenCorr agreement is <span class="gold">implementation comparison</span> — not a physical standard.</div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S6 · TWO-LANE PIPELINE 59–71 ================ -->
+  <section id="sc6" class="clip sc" data-start="59" data-duration="12" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div style="position:absolute;left:96px;top:112px">
+      <div id="s6-k" class="kick">From measurement to evidence</div>
+      <div id="s6-h" class="h2" style="margin-top:16px;font-size:74px">An experiment, <i>not a screenshot.</i></div>
+    </div>
+    <div class="lane" id="s6-l1" style="top:372px">
+      <div class="node"><div class="disc">1</div><div class="cap">Queue</div><div class="sub">deduped by SHA-256<br/>Web Lock · one scheduler</div></div>
+      <div class="wire"><i id="w1"></i></div>
+      <div class="node"><div class="disc">2</div><div class="cap">Review</div><div class="sub">human + rationale<br/>zero-coverage blocked</div></div>
+      <div class="wire"><i id="w2"></i></div>
+      <div class="node"><div class="disc">3</div><div class="cap">Approve</div><div class="sub">revision must match<br/>≥ 1 accepted site</div></div>
+      <div class="wire"><i id="w3"></i></div>
+      <div class="node"><div class="disc">4</div><div class="cap">Export</div><div class="sub">hashes + trace<br/>verify without upload</div></div>
+    </div>
+    <div id="s6-ledger" class="rv" style="position:absolute;left:96px;bottom:118px;width:1728px">
+      <div class="chip" style="font-size:22px">IndexedDB</div>
+      <span class="mono" style="margin:0 16px;font-size:23px">or</span>
+      <div class="chip" style="font-size:22px">local SQLite station</div>
+      <span class="mono" style="margin-left:26px;font-size:23px">— same domain rules on both</span>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S7 · TERMINAL TYPING + SPEC 71–83 ================ -->
+  <section id="sc7" class="clip sc" data-start="71" data-duration="12" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div style="position:absolute;left:96px;top:112px">
+      <div id="s7-k" class="kick">Built with Kiro Crew 0.14</div>
+      <div id="s7-h" class="h2" style="margin-top:12px;font-size:64px;white-space:nowrap">Spec first. <i>Then the instrument.</i></div>
+    </div>
+    <div class="term" id="s7-outer" style="left:96px;top:300px;width:1010px;height:640px">
+      <div class="tbar"><span class="d r"></span><span class="d y"></span><span class="d g"></span><span class="u">strainfield · kiro · zsh</span></div>
+      <div class="tbody" style="padding:26px 34px;font:24px/1.56 var(--mono)">
+        <div class="tw" id="s7-term" style="position:static;width:auto;font:inherit">
+        <div class="dim2">$ cat .kiro/specs/optical-extensometer/requirements.md</div>
+        <div style="margin-top:12px">- Acceptance: deterministic synthetic trials,</div>
+        <div>&nbsp;&nbsp;<span class="ok">p95 vector error below 0.20 px</span> at <span class="ok">≥ 85 %</span> coverage</div>
+        <div>- OpenCorr overlap: <span class="ok">≥ 100 pairs</span>, ≥ 75 % coverage, p95 below 0.25 px</div>
+        <div>- Scaffolding: <span class="ok">Kiro Crew 0.14</span> app init. Native page +</div>
+        <div>&nbsp;&nbsp;standalone share the bundle</div>
+        <div style="margin-top:16px" class="dim2">$ cat .kiro/hooks/on-save-check.json</div>
+        <div>{"when": {"type": "fileEdited", "patterns": ["src/**"]},</div>
+        <div>&nbsp;"then": {"command": "node build.mjs && node tests/evaluate.cjs"}}</div>
+        <div style="margin-top:18px" class="ok">✓ thresholds before code · rebuild + re-test on save<span class="cursor" id="s7-cur"></span></div>
+        </div>
+      </div>
+    </div>
+    <div id="s7-tree" style="position:absolute;left:1180px;top:300px;width:644px">
+      <div style="font:22px/1.4 var(--mono);letter-spacing:.18em;color:var(--dim);text-transform:uppercase;margin-bottom:18px">.kiro/ · the contract</div>
+      <div class="frow hl rv" style="margin-bottom:12px"><span class="ic">◈</span><div><b>specs/optical-extensometer/</b><div class="mono" style="font-size:21px;margin-top:2px">acceptance thresholds</div></div></div>
+      <div class="frow rv" style="margin-bottom:12px"><span class="ic">◈</span><div><b>steering/product.md</b><div class="mono" style="font-size:21px;margin-top:2px">non-negotiables in every session</div></div></div>
+      <div class="frow rv" style="margin-bottom:12px"><span class="ic">◈</span><div><b>hooks/on-save-check</b><div class="mono" style="font-size:21px;margin-top:2px">rebuild + re-test on save</div></div></div>
+      <div style="margin-top:40px;border-left:3px solid var(--lilac);padding:16px 24px;background:rgba(22,12,46,.72)" class="rv" id="s7-crew">
+        <div style="font:22px/1.4 var(--mono);letter-spacing:.16em;color:var(--dim);text-transform:uppercase">kiro crew</div>
+        <div style="font:700 34px/1.2 var(--sans);margin-top:8px">native page at <span style="color:var(--lilac)">/apps/strainfield</span></div>
+        <div class="mono" style="font-size:22px;margin-top:6px">no backend · one solver everywhere</div>
+      </div>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ================ S8 · END 83–90 ================ -->
+  <section id="sc8" class="clip sc" data-start="83" data-duration="7" data-track-index="0">
+    <div class="fogA"></div><div class="dots"></div>
+    <div class="endwrap">
+      <div id="e-mark" class="rv" style="font:44px var(--mono);color:var(--lilac);letter-spacing:.3em">◈ ◈ ◈</div>
+      <div id="e-name" class="endname">STRAINFIELD</div>
+      <div id="e-tag" class="rv" style="margin-top:14px;font:italic 400 52px/1.2 var(--serif);color:var(--lilac)">Measure what moved.</div>
+      <div id="e-chips" class="chiprow" style="margin-top:44px">
+        <span class="chip hot">Kiroween 2026</span>
+        <span class="chip hot">Resurrection</span>
+        <span class="chip hot">Best Kiro Crew App</span>
+      </div>
+      <div id="e-url" class="mono rv" style="margin-top:48px;font-size:29px;color:var(--lilac)">saihanh0820.github.io/strainfield</div>
+      <div id="e-fine" class="rv mono" style="margin-top:12px;font-size:24px">MIT · public repo · your images never leave the browser · original synth score</div>
+    </div>
+    <div class="grain" data-layout-allow-occlusion></div><div class="vig" data-layout-allow-occlusion></div>
+  </section>
+
+  <!-- ambient light drift -->
+  <div id="amb1" class="clip" data-start="0" data-duration="90" data-track-index="19" data-layout-allow-overflow
+     style="pointer-events:none;z-index:1;position:absolute;inset:0;overflow:hidden">
+    <div style="position:absolute;left:-500px;top:-420px;width:3000px;height:1900px;
+      background:radial-gradient(1200px 820px at 36% 40%, rgba(142,72,255,.12), transparent 60%)"></div>
+  </div>
+  <div id="amb2" class="clip" data-start="0" data-duration="90" data-track-index="19" data-layout-allow-overflow
+     style="pointer-events:none;z-index:1;position:absolute;inset:0;overflow:hidden">
+    <div style="position:absolute;left:-300px;top:90px;width:2700px;height:1500px;
+      background:radial-gradient(980px 660px at 72% 64%, rgba(198,160,255,.07), transparent 60%)"></div>
+  </div>
+
+  <!-- ============ MUSIC: original haunted-organ Kiroween score ============ -->
+  <audio id="music" class="clip" data-start="0" data-duration="90" data-track-index="15" data-volume="0.76" data-fade-in="0.6" data-fade-out="1.4" src="assets/music_kiroween.mp3"></audio>
+
+  <!-- ============ SFX on scene cuts & key beats ============ -->
+  <audio id="fx01" class="clip" data-start="10.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh2.mp3"></audio>
+  <audio id="fx02" class="clip" data-start="20.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh1.mp3"></audio>
+  <audio id="fx03" class="clip" data-start="33.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh2.mp3"></audio>
+  <audio id="fx04" class="clip" data-start="47.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh-cine.mp3"></audio>
+  <audio id="fx05" class="clip" data-start="59.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh2.mp3"></audio>
+  <audio id="fx06" class="clip" data-start="71.00" data-duration="0.57" data-track-index="16" data-volume="0.34" data-fade-out="0.18" src="assets/sfx/whoosh1.mp3"></audio>
+  <audio id="fx07" class="clip" data-start="83.00" data-duration="2.12" data-track-index="16" data-volume="0.30" data-fade-out="0.3" src="assets/sfx/impact.mp3"></audio>
+  <audio id="fx08" class="clip" data-start="0.25" data-duration="0.72" data-track-index="16" data-volume="0.22" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx09" class="clip" data-start="21.0" data-duration="0.72" data-track-index="16" data-volume="0.22" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx10" class="clip" data-start="23.0" data-duration="0.72" data-track-index="16" data-volume="0.22" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx11" class="clip" data-start="49.0" data-duration="0.72" data-track-index="16" data-volume="0.18" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx12" class="clip" data-start="50.0" data-duration="0.72" data-track-index="16" data-volume="0.18" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx13" class="clip" data-start="51.0" data-duration="0.72" data-track-index="16" data-volume="0.18" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx14" class="clip" data-start="52.0" data-duration="0.72" data-track-index="16" data-volume="0.14" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx15" class="clip" data-start="53.0" data-duration="0.72" data-track-index="16" data-volume="0.14" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx16" class="clip" data-start="54.0" data-duration="0.72" data-track-index="16" data-volume="0.14" src="assets/sfx/pop.mp3"></audio>
+  <audio id="fx17" class="clip" data-start="83.4" data-duration="2.54" data-track-index="17" data-volume="0.20" data-fade-out="0.4" src="assets/sfx/chime.mp3"></audio>
+</div>
+
+<script>
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true });
+  const rise = (sel, at, dur = 0.5, dy = 34) =>
+    tl.fromTo(sel, { opacity: 0, y: dy }, { opacity: 1, y: 0, duration: dur, ease: 'power3.out' }, at);
+  const scaleIn = (sel, at, dur = 0.44, from = 0.93) =>
+    tl.fromTo(sel, { opacity: 0, scale: from }, { opacity: 1, scale: 1, duration: dur, ease: 'back.out(1.5)' }, at);
+  gsap.set('#flash', { opacity: 0 });
+  const flashAt = (at, dur = 0.24) => {
+    tl.to('#flash', { opacity: 0.4, duration: 0.035, ease: 'none' }, at);
+    tl.to('#flash', { opacity: 0, duration: dur, ease: 'power2.out' }, at + 0.035);
+  };
+  // band wipe: a lilac blade sweeps across the cut
+  const bandAt = (at) => {
+    tl.set('#band', { xPercent: 0, scaleX: 1, opacity: 1 }, 0);
+    tl.fromTo('#band', { xPercent: -130 }, { xPercent: 130, duration: 0.42, ease: 'power2.in' }, at - 0.21);
+    tl.set('#band', { opacity: 0 }, at + 0.24);
+  };
+  const irisAt = (at, dur = 0.5) => {
+    tl.fromTo('#iris', { scale: 0 }, { scale: 1, duration: dur, ease: 'power3.inOut' }, at);
+    tl.to('#iris', { scale: 0, duration: dur, ease: 'power3.inOut' }, at + dur + 0.5);
+  };
+  const countNum = (id, at, dur, from, to, digits) => {
+    const el = document.getElementById(id);
+    const o = { v: from };
+    tl.to(o, { v: to, duration: dur, ease: 'power2.out',
+      onUpdate: () => { el.textContent = digits ? o.v.toFixed(digits) : String(Math.round(o.v)); } }, at);
+  };
+
+  // ticker: progress rail fills across the film
+  const ticks = document.getElementById('ticks');
+  const tickEls = [];
+  for (let i = 0; i < 18; i++) { const el = document.createElement('span'); ticks.appendChild(el); tickEls.push(el); }
+  tickEls.forEach((el, i) => tl.set(el, { backgroundColor: 'rgba(198,160,255,.55)' }, i * (88 / 18)));
+
+  // ================= S1 0–10 · TITLE =================
+  tl.fromTo('#s1-mega', { scale: 1.14, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.55, ease: 'expo.out' }, 0.08);
+  tl.fromTo('#s1-ghost', { opacity: 0, y: -46 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power2.out' }, 0.4);
+  tl.to('#s1-ghost', { y: -16, duration: 1.4, yoyo: true, repeat: 2, ease: 'sine.inOut' }, 1.1);
+  tl.fromTo('#s1-t1', { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 0.9);
+  tl.fromTo('#s1-t2 .chip', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.09, ease: 'power3.out' }, 1.4);
+  tl.to(['#s1-mega','#s1-ghost','#s1-t1','#s1-t2'], { opacity: 0, y: -20, duration: 0.28, ease: 'power2.in', stagger: 0.02 }, 9.66);
+  bandAt(10.0); flashAt(10.0, 0.3);
+
+  // ================= S2 10–20 · DIPTYCH =================
+  rise('#s2-era1', 10.2, 0.5, 26);
+  rise('#s2-a1', 10.6); rise('#s2-a2', 11.1);
+  tl.fromTo('#s2-plate1', { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.5 }, 11.5);
+  tl.fromTo('#s2-plate2', { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.5 }, 11.9);
+  // plates flicker like a blink comparator at 2 Hz
+  for (let k = 0, t = 12.6; t < 14.6; k++, t += 0.5) {
+    tl.to(['#s2-plate1','#s2-plate2'], { opacity: k % 2 ? 0.25 : 1, duration: 0.05, ease: 'none' }, t);
+  }
+  tl.fromTo('#s2-div', { scaleY: 0, transformOrigin: 'top center' }, { scaleY: 1, duration: 0.9, ease: 'power2.inOut' }, 11.8);
+  rise('#s2-era2', 13.2, 0.5, 26);
+  rise('#s2-b1', 13.6); rise('#s2-b2', 14.1);
+  scaleIn('#s2-badge', 16.2, 0.45);
+  bandAt(20.0); flashAt(20.0, 0.28);
+
+  // ================= S3 20–33 · HERO NUMBERS =================
+  rise('#s3-k1', 20.2, 0.4, 14);
+  // odometer on the hero number
+  tl.set('#s3-bigrow', { opacity: 1 }, 20.3);
+  tl.fromTo('#s3-bigrow', { y: 40 }, { y: 0, duration: 0.6, ease: 'power4.out' }, 20.3);
+  countNum('s3-bignum', 20.4, 1.6, 0.700, 0.801, 3);
+  rise('#s3-lbl', 21.0, 0.45);
+  tl.fromTo('#s3-cnt', { x: 34 }, { x: 0, duration: 0.5, ease: 'power3.out' }, 22.0);
+  countNum('s3-cnt', 22.0, 1.4, 0, 209, 0);
+  rise('#s3-k2', 22.2, 0.35, 10); rise('#s3-k3', 22.7, 0.35, 10);
+  tl.fromTo('#s3-shot', { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5 }, 23.2);
+  rise('#s3-live', 23.6, 0.3, 8);
+  // curve draw
+  const curve = document.getElementById('s3-curve');
+  const L = curve.getTotalLength();
+  tl.set(curve, { strokeDasharray: L, strokeDashoffset: L }, 0);
+  tl.to(curve, { strokeDashoffset: 0, duration: 2.2, ease: 'power2.inOut' }, 24.4);
+  tl.fromTo('#s3-p1, #s3-p2, #s3-p3', { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.35, stagger: 0.35, ease: 'power3.out' }, 26.0);
+
+  // ================= S4 33–47 · TERMINAL CONSOLE =================
+  rise('#s4-k', 33.2, 0.4, 14);
+  tl.fromTo('#s4-h', { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.55, ease: 'power3.out' }, 33.55);
+  rise('#s4-sub', 34.1);
+  tl.fromTo('#s4-term', { opacity: 0, y: 40, rotate: 0.6 }, { opacity: 1, y: 0, rotate: 0, duration: 0.55, ease: 'power3.out' }, 33.8);
+  tl.fromTo('#s4-verdict', { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.5, ease: 'power3.out' }, 43.4);
+  // console lines type on, one per beat
+  const lines = document.querySelectorAll('#s4-body > div');
+  lines.forEach((el, i) => {
+    tl.fromTo(el, { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.28, ease: 'power2.out' }, 34.6 + i * 0.78);
+  });
+  // scanline sweep across the console
+  tl.fromTo('#s4-term', { boxShadow: '0 80px 140px rgba(0,0,0,.7), 0 0 0 rgba(142,72,255,0)' },
+    { boxShadow: '0 80px 140px rgba(0,0,0,.7), 0 0 90px rgba(142,72,255,.35)', duration: 0.8, yoyo: true, repeat: 1, ease: 'sine.inOut' }, 44.2);
+
+  // ================= S5 47–59 · RECEIPT WALL =================
+  rise('#s5-k', 47.2, 0.4, 14);
+  tl.fromTo('#s5-h', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 47.55);
+  ['#s5-a','#s5-b','#s5-c','#s5-d','#s5-e','#s5-f'].forEach((s, i) => scaleIn(s, 49.0 + i * 0.72, 0.4, 0.92));
+  rise('#s5-foot', 55.6, 0.42);
+
+  // ================= S6 59–71 · PIPELINE =================
+  rise('#s6-k', 59.2, 0.4, 14);
+  tl.fromTo('#s6-h', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 59.55);
+  document.querySelectorAll('#s6-l1 .node').forEach((n, i) => {
+    scaleIn(n, 60.3 + i * 1.0, 0.4, 0.9);
+  });
+  // travelling pulse: fade in, run the wire, fade out (nothing parked)
+  const pulse = (id, at) => {
+    tl.fromTo(id, { opacity: 0, x: 0 }, { opacity: 1, x: 0, duration: 0.08, ease: 'none' }, at);
+    tl.to(id, { x: '92%', duration: 0.78, ease: 'power2.inOut' }, at + 0.08);
+    tl.to(id, { opacity: 0, duration: 0.12, ease: 'none' }, at + 0.86);
+  };
+  pulse('#w1', 61.3); pulse('#w2', 62.3); pulse('#w3', 63.3);
+  scaleIn('#s6-ledger', 64.6, 0.45);
+
+  // ================= S7 71–83 · TERMINAL TYPING =================
+  rise('#s7-k', 71.2, 0.4, 14);
+  tl.fromTo('#s7-h', { opacity: 0, y: 32 }, { opacity: 1, y: 0, duration: 0.5, ease: 'power3.out' }, 71.55);
+  tl.fromTo('#s7-outer', { opacity: 0, y: 36, rotate: 0.5 }, { opacity: 1, y: 0, rotate: 0, duration: 0.55, ease: 'power3.out' }, 71.8);
+  const tw = document.querySelectorAll('#s7-term > div');
+  tw.forEach((el, i) => {
+    tl.fromTo(el, { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.24, ease: 'power2.out' }, 72.6 + i * 0.38);
+  });
+  tl.fromTo('#s7-tree .frow', { opacity: 0, x: 22 }, { opacity: 1, x: 0, duration: 0.4, stagger: 0.5, ease: 'power3.out' }, 73.4);
+  tl.fromTo('#s7-crew', { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: 'power3.out' }, 76.4);
+  // blinking cursor, finite
+  for (let k = 0, t = 79.4; t < 82.7; k++, t += 0.5) {
+    tl.to('#s7-cur', { opacity: k % 2 ? 0.1 : 1, duration: 0.06, ease: 'none' }, t);
+  }
+
+  // ================= S8 83–90 · END =================
+  bandAt(83.0); flashAt(83.0, 0.5);
+  irisAt(83.0, 0.45);
+  scaleIn('#e-mark', 83.2, 0.4, 0.6);
+  tl.fromTo('#e-name', { opacity: 0, y: 48, scale: 0.965 }, { opacity: 1, y: 0, scale: 1, duration: 0.66, ease: 'power4.out' }, 83.4);
+  rise('#e-tag', 84.0, 0.42);
+  tl.fromTo('#e-chips .chip', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.36, stagger: 0.1, ease: 'power3.out' }, 84.6);
+  rise('#e-url', 85.3, 0.4);
+  rise('#e-fine', 85.7, 0.36);
+
+  // ambient drift + chapter ep counter
+  tl.fromTo('#amb1 > div', { x: -70, y: -36, scale: 1 }, { x: 100, y: 54, scale: 1.06, duration: 90, ease: 'none' }, 0);
+  tl.fromTo('#amb2 > div', { x: 50, y: 26, scale: 1.03 }, { x: -100, y: -44, scale: 0.98, duration: 90, ease: 'none' }, 0);
+  const chapters = [[0, '01'], [10, '02'], [20, '03'], [33, '04'], [47, '05'], [59, '06'], [71, '07'], [83, '08']];
+  const epEl = document.getElementById('epnum');
+  chapters.forEach(([t, n]) => tl.call(() => { epEl.textContent = n; }, [], t));
+
+  window.__timelines['main'] = tl;
+</script>
+</body>
+</html>
